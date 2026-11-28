@@ -1,0 +1,51 @@
+# Future Racer - Player's Manual
+
+A retro, low-poly, 320x240 futuristic racing game. Race 5 rivals over 3 laps.
+
+## Install
+
+### Windows (64-bit)
+Pick one:
+- `FutureRacer-1.0.0-Setup.exe` - setup wizard; adds Start menu and desktop shortcuts.
+- `FutureRacer-1.0.0.msi` - Windows Installer package; adds a Start menu shortcut.
+- `FutureRacer-1.0.0-Portable.exe` - no installation, just run it.
+
+The files are not code-signed. If SmartScreen appears, choose **More info > Run anyway**.
+Uninstall from **Settings > Apps**.
+
+### macOS 11 or newer (Intel and Apple Silicon)
+1. Open `FutureRacer-1.0.0.dmg`.
+2. Drag **Future Racer** onto **Applications**.
+3. The app is not notarized by Apple. If macOS blocks it, open **System Settings > Privacy & Security**
+   and choose **Open Anyway**. If it says the app is damaged, run this in Terminal:
+   `xattr -cr "/Applications/Future Racer.app"`
+
+## Controls
+
+| Action | Keyboard | Gamepad | PlayStation |
+|---|---|---|---|
+| Steer | Left / Right or A / D | D-pad / left stick | D-pad / left stick |
+| Accelerate | Up, W or Z | A / right trigger | Cross |
+| Brake | Down, S or X | X / left trigger | Square |
+| Boost | Space or left Shift | B / right shoulder | Circle / R1 |
+| Start / pause | Enter, P or Esc | Start | Start |
+| Back to menu (while paused) | Backspace | Back | Select |
+| Fullscreen (computer) | F or F11 | - | - |
+| Quit (computer) | Q | - | - |
+
+## How to play
+1. On the title screen, press Left / Right to choose a track, then Start.
+2. Wait for the 3-2-1 countdown and accelerate.
+3. Finish 3 laps ahead of the other 5 racers.
+
+| Track | Character |
+|---|---|
+| Neon City | Night city, the friendliest layout |
+| Solar Dunes | Desert sunset, longer bends and bigger hills |
+| Ice Orbit | The hardest: tight curves and tall hills |
+
+## Tips
+- Curves push you outward. Steer into them.
+- The coloured edge strips slow you down; hitting the side limit costs even more speed.
+- Boost drains quickly, slowly recharges and refills at the start of each lap. Save it for straights.
+- Bumping a rival from behind slows you down.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Future Racer" Language="1033" Version="1.0.0" Manufacturer="Future Racer"
+           UpgradeCode="6F1C2B7E-4D1A-4B0B-9E55-0C2F7A9D3E41">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Future Racer is already installed."/>
+    <Media Id="1" Cabinet="game.cab" EmbedCab="yes"/>
+    <Icon Id="app.ico" SourceFile="assets/icon.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="app.ico"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Future Racer">
+          <Component Id="Game" Guid="0A7D5C11-8E3B-4F6A-A1D2-5B9C3E7F1024" Win64="yes">
+            <File Id="GameExe" Source="$(var.STAGE)/FutureRacer.exe" KeyPath="yes">
+              <Shortcut Id="StartShortcut" Directory="ProgramMenuFolder" Name="Future Racer"
+                        Advertise="yes" WorkingDirectory="INSTALLDIR" Icon="app.ico"/>
+            </File>
+            <File Id="Readme" Source="$(var.STAGE)/README.txt"/>
+            <File Id="ThirdParty" Source="$(var.STAGE)/THIRD-PARTY.txt"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="Main" Level="1"><ComponentRef Id="Game"/></Feature>
+  </Product>
+</Wix>

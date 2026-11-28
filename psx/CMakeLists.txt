@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.21)
+project(futureracer LANGUAGES C ASM VERSION 1.0.0 DESCRIPTION "Future Racer")
+psn00bsdk_add_executable(futureracer GPREL ../src/main_psx.c ../src/game.c)
+target_include_directories(futureracer PRIVATE ../src)
+psn00bsdk_add_cd_image(iso futureracer iso.xml DEPENDS futureracer system.cnf)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<iso_project>
+	<track type="data">
+		<identifiers system="PLAYSTATION" application="PLAYSTATION" volume="FUTURE_RACER"
+			volume_set="FUTURE_RACER" publisher="FUTURE RACER" data_preparer="PSN00BSDK"/>
+		<directory_tree>
+			<file name="SYSTEM.CNF" type="data" source="${PROJECT_SOURCE_DIR}/system.cnf"/>
+			<file name="FRACER.EXE" type="data" source="futureracer.exe"/>
+			<dummy sectors="1024"/>
+		</directory_tree>
+	</track>
+</iso_project>
