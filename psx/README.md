@@ -1,6 +1,8 @@
-# PlayStation build (pending)
+# PlayStation build
 
-The PS1 code has **not been compiled or tested yet**, and no CHD file has been produced.
+The disc image compiles and the CHD passes `chdman verify`, but **gameplay has not been verified**:
+the only emulator available at build time showed a black screen for both this game and the PSn00bSDK
+example program.
 
 Requirements: [PSn00bSDK 0.24](https://github.com/Lameguy64/PSn00bSDK/releases/tag/v0.24)
 with its mipsel-none-elf GCC, CMake 3.21+, Ninja, and `chdman` (from MAME tools).

@@ -1,5 +1,4 @@
-/* Future Racer - PlayStation layer (PSn00bSDK).
- * STATUS: not yet compiled or tested. */
+/* Future Racer - PlayStation layer (PSn00bSDK). */
 #include <stdint.h>
 #include <stddef.h>
 #include <psxgpu.h>
@@ -109,6 +108,20 @@ void snd_beep(int high)
 {
     voice_start(1, BEEP_ADDR, high ? 2290 : 860, 0x1000);
     beepLeft = high ? 4 : 2;
+}
+
+/* voices 2 (bass) and 3 (lead) reuse the one-block waves; pitch = Hz * 28 * 4096 / 44100 */
+void snd_music(int bass, int lead)
+{
+    static int last[2];
+    int hz[2], i;
+    hz[0] = bass; hz[1] = lead;
+    for (i = 0; i < 2; i++) {
+        if (hz[i] == last[i]) continue;
+        last[i] = hz[i];
+        if (hz[i]) voice_start(2 + i, i ? BEEP_ADDR : ENGINE_ADDR, hz[i] * 26 / 10, i ? 0x0600 : 0x0e00);
+        else SpuSetKey(0, 1 << (2 + i));
+    }
 }
 
 static int read_buttons(void)

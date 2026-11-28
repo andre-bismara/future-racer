@@ -342,6 +342,28 @@ static void update_place(void)
     place = p;
 }
 
+/* Original chiptune: 4 bars of 16th-ish steps (one step = 4 frames), bass + lead. 0 = rest. */
+static const short BASS[64] = {
+    110,0,110,220,110,0,110,220,110,0,110,220,110,0,131,147,
+     87,0, 87,175, 87,0, 87,175, 87,0, 87,175, 87,0, 98,104,
+    131,0,131,262,131,0,131,262,131,0,131,262,131,0,123,110,
+     98,0, 98,196, 98,0, 98,196, 98,0, 98,196, 98,0,104,123 };
+static const short LEAD[64] = {
+    440,0,523,0,659,0,523,440,0,440,523,587,659,0,0,0,
+    349,0,440,0,523,0,440,349,0,349,440,523,587,0,523,0,
+    523,0,659,0,784,0,659,523,0,523,659,698,784,0,880,0,
+    392,0,494,0,587,0,494,392,0,587,659,587,494,0,392,0 };
+
+static void update_music(void)
+{
+    static int tick;
+    int i;
+    if (state == ST_PAUSE) { snd_music(0, 0); return; }
+    i = (tick++ / 4) & 63;
+    /* the title screen plays the bass line and a sparser melody */
+    snd_music(BASS[i], (state == ST_TITLE && (i & 1)) ? 0 : LEAD[i]);
+}
+
 void game_init(void) { state = ST_TITLE; trackNo = 0; build_track(); }
 
 void game_update(int btn)
@@ -388,6 +410,7 @@ void game_update(int btn)
         if (timer > FPS && (hit & (BTN_START | BTN_BACK))) state = ST_TITLE;
         break;
     }
+    update_music();
     snd_engine(player.speed, boosting, state == ST_RACE || state == ST_COUNT || state == ST_FINISH);
 }
 

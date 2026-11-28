@@ -19,6 +19,7 @@ void gfx_rect(int x, int y, int w, int h, int r, int g, int b);
 
 void snd_engine(int speed, int boosting, int on); /* speed: 0..400 */
 void snd_beep(int high);
+void snd_music(int bassHz, int leadHz); /* 0 = silent; held until the next call */
 
 void game_init(void);
 void game_update(int buttons); /* fixed 30 Hz step */

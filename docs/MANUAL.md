@@ -1,6 +1,7 @@
 # Future Racer - Player's Manual
 
-A retro, low-poly, 320x240 futuristic racing game. Race 5 rivals over 3 laps.
+A retro, low-poly, 320x240 futuristic racing game. Race 5 rivals over 3 laps,
+with engine sounds, effects and an original chiptune soundtrack.
 
 ## Install
 
@@ -19,6 +20,28 @@ Uninstall from **Settings > Apps**.
 3. The app is not notarized by Apple. If macOS blocks it, open **System Settings > Privacy & Security**
    and choose **Open Anyway**. If it says the app is damaged, run this in Terminal:
    `xattr -cr "/Applications/Future Racer.app"`
+
+### Android 7.0 or newer (64-bit)
+1. Copy `FutureRacer-1.0.0.apk` to the phone or tablet and open it.
+2. Allow **Install unknown apps** for the app you opened it with, then tap **Install**.
+3. Play in landscape.
+
+### PlayStation (emulator)
+Open `FutureRacer-1.0.0.chd` in a PS1 emulator such as DuckStation with **Fast Boot** enabled.
+The disc has no Sony license data.
+
+## Touch controls (Android)
+
+| Button | Action |
+|---|---|
+| < and > | Steer / choose track |
+| GAS | Accelerate / start race from the title screen |
+| BRAKE | Brake |
+| BOOST | Boost |
+| START | Start / pause (the Android Back button does the same) |
+| MENU | Back to the title screen while paused |
+
+Bluetooth gamepads and keyboards also work.
 
 ## Controls
 

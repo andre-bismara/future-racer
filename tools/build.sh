@@ -13,7 +13,7 @@ mkdir -p "$OUT" "$STAGE" "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/C
 # ---- Windows
 S="$SDL_MINGW/x86_64-w64-mingw32"
 x86_64-w64-mingw32-windres packaging/windows/icon.rc "$WORK/icon.o"
-x86_64-w64-mingw32-gcc -O2 -Wall src/game.c src/main_pc.c "$WORK/icon.o" -I"$S/include/SDL2" \
+x86_64-w64-mingw32-gcc -O2 -Wall src/game.c src/soft.c src/main_pc.c "$WORK/icon.o" -I"$S/include/SDL2" \
   -Dmain=SDL_main -o "$STAGE/FutureRacer.exe" -static -mwindows -L"$S/lib" -lmingw32 -lSDL2main -lSDL2 \
   -lm -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 \
   -lsetupapi -lversion -luuid -s
@@ -25,7 +25,7 @@ wixl -a x64 -D STAGE="$STAGE" -o "$OUT/FutureRacer-1.0.0.msi" packaging/windows/
 
 # ---- macOS (universal: Intel + Apple Silicon)
 for arch in x86_64 aarch64; do
-  python3 -m ziglang cc -target $arch-macos.11.0 -O2 src/game.c src/main_pc.c \
+  python3 -m ziglang cc -target $arch-macos.11.0 -O2 src/game.c src/soft.c src/main_pc.c \
     -I"$SDL_FRAMEWORK_DIR/SDL2.framework/Headers" -F"$SDL_FRAMEWORK_DIR" -framework SDL2 \
     -Wl,-rpath,@executable_path/../Frameworks -o "$WORK/fr-$arch"
 done

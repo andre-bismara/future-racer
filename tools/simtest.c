@@ -10,6 +10,7 @@ void gfx_poly(const Point *p, int n, int r, int g, int b) {
 void gfx_rect(int x, int y, int w, int h, int r, int g, int b) { (void)x;(void)y;(void)w;(void)h;(void)r;(void)g;(void)b; rects++; }
 void snd_engine(int s, int b, int o) { (void)s;(void)b;(void)o; }
 void snd_beep(int h) { (void)h; }
+void snd_music(int b, int l) { (void)b; (void)l; }
 int main(void) {
     int t, skill;
     for (t = 0; t < 3; t++) for (skill = 0; skill < 2; skill++) {
