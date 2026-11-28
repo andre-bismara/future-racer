@@ -1,2 +1,5 @@
 build*/
 __pycache__/
+snes/assets.inc
+snes/mode7.bin
+snes/m7a.bin

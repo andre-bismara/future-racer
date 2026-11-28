@@ -30,6 +30,21 @@ Uninstall from **Settings > Apps**.
 Open `FutureRacer-1.0.0.chd` in a PS1 emulator such as DuckStation with **Fast Boot** enabled.
 The disc has no Sony license data.
 
+### Super Nintendo (emulator)
+Open `FutureRacer-1.0.0.sfc` in a SNES emulator such as Snes9x, bsnes or RetroArch.
+
+| SNES button | Action |
+|---|---|
+| D-pad Left / Right | Steer / choose track |
+| B | Accelerate / start race |
+| Y | Brake |
+| A or R | Boost |
+| Start | Start / pause |
+| Select | Back to menu (while paused) |
+
+The SNES edition is adapted to the console: a flat Mode 7 road (no hills or roadside towers),
+3 rivals instead of 5, and no best-lap display. The track layouts are its own.
+
 ## Touch controls (Android)
 
 | Button | Action |
