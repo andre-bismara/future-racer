@@ -18,9 +18,11 @@ A retro, pixelated, low-poly futuristic 3D racing game written in C. One game co
 | Android 7.0+ (64-bit) | `FutureRacer-1.0.0.apk` |
 | PlayStation (emulator) | `FutureRacer-1.0.0.chd` |
 | Super Nintendo (emulator) | `FutureRacer-1.0.0.sfc` (Mode 7 edition) |
+| Mega Drive / Genesis (emulator) | `FutureRacer-1.0.0.md` (game ROM) |
 
 Test status: the game core was run headless on Linux, and the Android native layer was exercised on a
-desktop Java VM. The SNES ROM completed races on all three
+desktop Java VM. The Mega Drive ROM completed races on all three tracks in Genesis Plus GX.
+The SNES ROM completed races on all three
 tracks in the Snes9x core with scripted input.
 **The Windows, macOS, Android and PlayStation packages have not yet been run on their
 target systems or a working emulator.**
@@ -40,3 +42,5 @@ Automated race test: `gcc -O2 tools/simtest.c -Isrc -o simtest && ./simtest`
 Android APK: see the header of `android/build.sh`. PlayStation: see [psx/README.md](psx/README.md).
 
 SNES: `snes/build.sh` (65816 assembly, cc65).
+
+Mega Drive: `megadrive/build.sh` (C and 68000 startup code, gcc-m68k-linux-gnu).

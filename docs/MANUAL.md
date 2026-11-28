@@ -45,6 +45,21 @@ Open `FutureRacer-1.0.0.sfc` in a SNES emulator such as Snes9x, bsnes or RetroAr
 The SNES edition is adapted to the console: a flat Mode 7 road (no hills or roadside towers),
 3 rivals instead of 5, and no best-lap display. The track layouts are its own.
 
+### Mega Drive / Genesis (emulator)
+Open `FutureRacer-1.0.0.md` in an emulator such as BlastEm, Genesis Plus GX, Kega Fusion or RetroArch.
+(Despite the `.md` extension, this file is a game ROM, not a text document.)
+
+| Mega Drive button | Action |
+|---|---|
+| D-pad Left / Right | Steer / choose track |
+| B | Accelerate / start race |
+| A | Brake / back to menu (while paused) |
+| C | Boost |
+| Start | Start / pause |
+
+The Mega Drive edition is adapted to the console: a flat road (no hills or roadside towers)
+and its own track layouts. It keeps 5 rivals and the best-lap display.
+
 ## Touch controls (Android)
 
 | Button | Action |

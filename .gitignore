@@ -3,3 +3,4 @@ __pycache__/
 snes/assets.inc
 snes/mode7.bin
 snes/m7a.bin
+megadrive/assets.h
