@@ -25,21 +25,26 @@ B_A = $0080
 B_R = $0010
 
 ; one HDMA buffer: M7A is constant (ROM), M7Y and HOFS are rebuilt every frame
+; Size of one indirection table: header bytes, 254 + 34 bytes of per-line data and a terminator.
 TABSIZE = 3 + 1 + 254 + 1 + 34 + 1
 
+; A8: switch the accumulator to 8 bits and tell the assembler.
 .macro A8
   sep #$20
   .a8
 .endmacro
+; A16: switch the accumulator back to 16 bits.
 .macro A16
   rep #$20
   .a16
 .endmacro
+; STAI: store an immediate byte in a register.
 .macro STAI addr, value      ; 8-bit register write (A must be 8-bit)
   lda #value
   sta addr
 .endmacro
 
+; Direct-page variables: frame/input state, player, rivals, drawing scratch.
 .zeropage
 nmiflag:  .res 2
 frame:    .res 2
@@ -82,12 +87,15 @@ attr:     .res 2
 lastskid: .res 2
 ready:    .res 2
 
+; Larger buffers: sprite table (OAM) and the double-buffered HDMA tables.
 .bss
 oam:      .res 544
 tab_y:    .res TABSIZE*2
 tab_h:    .res TABSIZE*2
 
 .segment "CODE"
+; reset: power-on entry. Switch to native mode, clear PPU and RAM, boot the sound chip,
+; load graphics, show the title screen and enable NMI.
 reset:
   sei
   clc
@@ -132,6 +140,8 @@ reset:
   STAI $4200, $81       ; NMI + joypad auto read
   A16
 
+; main: one iteration per frame. Wait for NMI, read the joypad (detecting new presses),
+; update the game and sound, build the next frame and swap buffers.
 main:
   lda nmiflag
 @wait:
@@ -164,6 +174,8 @@ main:
   bra main
 
 ; ------------------------------------------------------------------ interrupt
+; nmi: vertical blank handler. If a frame is ready, copy sprites by DMA, set the
+; Mode 7 centre, point HDMA at the new tables and turn the screen on.
 nmi:
   rep #$30
   .a16
@@ -227,10 +239,13 @@ nmi:
   ply
   plx
   pla
+; irq: unused interrupts return immediately.
 irq:
   rti
 
 ; ------------------------------------------------------------------ video setup
+; load_video: upload the Mode 7 plane, sprite tiles and palettes, then configure
+; the PPU and the five HDMA channels (called during forced blank).
 load_video:
   .a16
   A8
@@ -300,6 +315,7 @@ load_video:
   A16
   rts
 
+; load_theme: copy the selected track's colours into palette entries 1-8.
 load_theme:               ; colours 1..8 of the current track (forced blank / vblank)
   .a16
   lda track
@@ -321,6 +337,8 @@ load_theme:               ; colours 1..8 of the current track (forced blank / vb
   rts
 
 ; ------------------------------------------------------------------ sound
+; spc_boot: upload the sound program to the SPC700 using the IPL boot handshake,
+; then write the initial DSP register values.
 spc_boot:
   .a16
   A8
@@ -372,6 +390,7 @@ spc_boot:
 @done:
   rts
 
+; dsp: send one DSP register write to the sound driver and wait (with timeout) for the acknowledge.
 dsp:                      ; A = value<<8 | register
   .a16
   sta $2140
@@ -394,6 +413,7 @@ dsp:                      ; A = value<<8 | register
   rts
 
 ; set pitch: A = pitch, X = voice register base
+; set_pitch: write both pitch registers of the voice whose register base is in X.
 set_pitch:
   .a16
   sta tmp4
@@ -409,6 +429,8 @@ set_pitch:
   ora #$0003
   jmp dsp
 
+; sound: per-frame audio. Engine pitch follows speed, music advances every 8 frames,
+; and the effect voice is released when its timer ends.
 sound:
   .a16
   ; voice 0: engine
@@ -463,6 +485,7 @@ sound:
 @r:
   rts
 
+; beep: play a short effect on voice 3 for 10 frames.
 beep:                     ; A = pitch
   .a16
   ldx #$0030
@@ -476,6 +499,7 @@ beep:                     ; A = pitch
   rts
 
 ; ------------------------------------------------------------------ game
+; title_init: reset the car and go to the title screen with the current track colours.
 title_init:
   .a16
   stz state
@@ -490,6 +514,7 @@ title_init:
   jsr load_theme
   rts
 
+; start_race: reset player, timers and rivals, then start the countdown.
 start_race:
   .a16
   stz ppos
@@ -532,13 +557,16 @@ start_race:
   lda #700
   jmp beep
 
+; update: dispatch to the handler of the current state.
 update:
   .a16
   ldx state
   jmp (states,x)
+; Jump table indexed by state (ST_* values are even for this reason).
 states:
   .word st_title, st_count, st_race, st_pause, st_finish
 
+; st_title: scroll the road, pick a track with left/right, start with Start or B.
 st_title:
   lda camz
   clc
@@ -578,6 +606,7 @@ st_title:
 @r:
   rts
 
+; st_count: countdown with beeps at each second, then begin the race.
 st_count:
   dec timer
   jeq @go
@@ -596,6 +625,7 @@ st_count:
   lda #1800
   jmp beep
 
+; st_pause: Start resumes, Select returns to the title.
 st_pause:
   lda hit
   and #B_START
@@ -611,6 +641,8 @@ st_pause:
 @r:
   rts
 
+; st_race: handle pause, run the race clock, update driving and rivals,
+; and finish once all laps are done.
 st_race:
   lda hit
   and #B_START
@@ -653,6 +685,7 @@ st_race:
 @r:
   rts
 
+; st_finish: slow the car, ease it to the centre and wait for Start.
 st_finish:
   inc timer
   lda speed             ; coast to a gentle cruise
@@ -688,6 +721,8 @@ st_finish:
 @r:
   rts
 
+; steer: move sideways from input, apply the curve's centrifugal force and
+; stop at the walls, losing speed on a hard hit.
 steer:
   .a16
   lda speed
@@ -771,6 +806,8 @@ steer:
 @r:
   rts
 
+; throttle: boost use and recharge, accelerate/brake/coast, off-road penalty
+; and speed limits.
 throttle:
   .a16
   stz boosting
@@ -864,6 +901,8 @@ throttle:
 @r:
   rts
 
+; advance: move forward, count track sections, refill boost on a new lap
+; and ease the curve towards the current section's value.
 advance:                  ; move forward and follow the track curve
   .a16
   lda camz
@@ -945,6 +984,7 @@ advance:                  ; move forward and follow the track curve
 @r:
   rts
 
+; rivals_move: advance each rival at its fixed pace (faster on later tracks).
 rivals_move:
   .a16
   ldx #0
@@ -970,6 +1010,7 @@ rivals_move:
   jne @r
   rts
 
+; rivals: move rivals, work out the player's place and handle collisions.
 rivals:
   .a16
   jsr rivals_move
@@ -1051,6 +1092,7 @@ rivals:
 
 ; ------------------------------------------------------------------ drawing
 ; sprite: sx, sy, A = tile, attr; X flag in tmp4 selects 16x16
+; sprite: append one sprite to the OAM buffer (does nothing when it is full).
 sprite:
   .a16
   ldx oamx
@@ -1095,6 +1137,7 @@ sprite:
   rts
 
 ; print zero-terminated string: X = address, sx, sy, attr
+; print: draw a string with one sprite per character; spaces only advance.
 print:
   .a16
   stx ptr
@@ -1123,6 +1166,7 @@ print:
 @r:
   rts
 
+; TEXT: set position and palette, then print a string.
 .macro TEXT str, x_, y_, pal_
   lda #x_
   sta sx
@@ -1134,6 +1178,7 @@ print:
   jsr print
 .endmacro
 
+; digit: draw one digit and advance the cursor.
 digit:                    ; A = 0..9
   .a16
   clc
@@ -1146,6 +1191,7 @@ digit:                    ; A = 0..9
   sta sx
   rts
 
+; num2: draw a two-digit number using the hardware divider.
 num2:                     ; two digits of A (0..99)
   .a16
   sta $4204
@@ -1164,6 +1210,7 @@ num2:                     ; two digits of A (0..99)
   lda tmp2
   jmp digit
 
+; show_time: draw a time as minutes:seconds.hundredths.
 show_time:                ; X -> frames, secs, mins ; at sx, sy
   .a16
   phx
@@ -1204,6 +1251,7 @@ show_time:                ; X -> frames, secs, mins ; at sx, sy
   lda $4214
   jmp num2
 
+; hud: draw lap, position, speed and the boost bar.
 hud:
   .a16
   TEXT s_lap, 8, 8, 0
@@ -1282,6 +1330,7 @@ hud:
   rts
 
 ; car sprite: sx = centre, sy = bottom, tmp = screen line below the horizon, attr
+; car: draw a car at one of three sizes depending on distance (32x32, 16x16 or 8x8).
 car:
   .a16
   lda tmp
@@ -1351,6 +1400,7 @@ car:
   lda #$46
   jmp sprite
 
+; draw_rivals: project each visible rival onto the road and draw it.
 draw_rivals:              ; nearest first would matter only on overlap; the leader is drawn last
   .a16
   ldy #0
@@ -1461,6 +1511,7 @@ draw_rivals:              ; nearest first would matter only on overlap; the lead
   rts
 
 ; X = n (0..144); returns signed horizontal shift of the road for that line
+; bend_at: curve-dependent horizontal road shift for one scanline.
 bend_at:
   .a16
   A8
@@ -1493,6 +1544,8 @@ bend_at:
   inc a
   rts
 
+; build_road: fill the HDMA tables with the Mode 7 centre and per-line
+; horizontal offset and depth, producing the pseudo-3D road.
 build_road:
   .a16
   ; centre X of the plane = 512 + px
@@ -1567,6 +1620,8 @@ build_road:
   jne @line
   rts
 
+; build_frame: hide all sprites, build the road, then draw the screen for the
+; current state (title, HUD, messages, player and rivals).
 build_frame:
   .a16
   ; park all sprites below the screen
@@ -1694,6 +1749,7 @@ build_frame:
   jmp draw_rivals
 
 ; ------------------------------------------------------------------ data
+; m7a_table: constant per-line Mode 7 horizontal scale.
 m7a_table:
   .byte HORIZON
   .word 256
@@ -1702,6 +1758,7 @@ m7a_table:
   .byte $91
   .incbin "m7a.bin", 254, 34
   .byte 0
+; tm_table: show only sprites above the horizon, then switch the layers for the road.
 tm_table:
   .byte HORIZON, $10, 1, $11, 0
 sizebits: .byte $02, $08, $20, $80
@@ -1744,13 +1801,16 @@ s_time:   .byte "TIME ",0
 s_go:     .byte "GO!",0
 .include "assets.inc"
 
+; Second ROM bank: holds the Mode 7 plane data.
 .segment "BANK1"
 mode7_data: .incbin "mode7.bin"
 
+; Cartridge header.
 .segment "HEADER"
   .byte "FUTURE RACER         "   ; 21 characters
   .byte $20, $00, $06, $00, $01, $33, $00
   .word $FFFF, $0000
+; Interrupt vectors.
 .segment "VECTORS"
   .word irq, irq, irq, nmi, 0, irq          ; native
   .word 0, 0
