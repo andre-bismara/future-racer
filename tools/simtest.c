@@ -2,6 +2,7 @@
 #include <stdio.h>
 static int polys, rects;
 #include "../src/game.c"
+/* gfx_poly: checks that polygons stay on screen and counts them */
 void gfx_poly(const Point *p, int n, int r, int g, int b) {
     int i; (void)r; (void)g; (void)b;
     for (i = 0; i < n; i++) if (p[i].x < 0 || p[i].x > SCREEN_W || p[i].y < 0 || p[i].y > SCREEN_H) { printf("BAD POLY\n"); return; }
@@ -11,6 +12,7 @@ void gfx_rect(int x, int y, int w, int h, int r, int g, int b) { (void)x;(void)y
 void snd_engine(int s, int b, int o) { (void)s;(void)b;(void)o; }
 void snd_beep(int h) { (void)h; }
 void snd_music(int b, int l) { (void)b; (void)l; }
+/* main: races every track with and without boost and prints the results */
 int main(void) {
     int t, skill;
     for (t = 0; t < 3; t++) for (skill = 0; skill < 2; skill++) {

@@ -48,22 +48,27 @@ static const u8  RIVAL_PAL[RIVALS]  = { 2, 3, 3, 1, 2 };
 static const u8  RIVAL_SET[RIVALS]  = { 1, 0, 1, 0, 1 };
 static const char *const NAMES[3] = { "NEON CITY", "SOLAR DUNES", "ICE ORBIT" };
 
+/* iabs: absolute value */
 static int iabs(int v) { return v < 0 ? -v : v; }
+/* mul, divu, modu: 16-bit multiply and divide using 68000 instructions */
 static int mul(int a, int b) { return (s32)(s16)a * (s16)b; }            /* MULS.W */
 static u16 divu(u32 a, u16 b) { u32 r = a; __asm__("divu.w %1,%0" : "+d"(r) : "d"(b)); return (u16)r; }
 static u16 modu(u32 a, u16 b) { u32 r = a; __asm__("divu.w %1,%0" : "+d"(r) : "d"(b)); return (u16)(r >> 16); }
 
 /* ------------------------------------------------------------------ video */
+/* VDP helpers: set a register, point at VRAM or CRAM, copy words */
 static void vdp_reg(int r, int v) { CTRL = 0x8000 | (r << 8) | v; }
 static void vram_at(u16 a)  { CTRL32 = 0x40000000UL | ((u32)(a & 0x3FFF) << 16) | (a >> 14); }
 static void cram_at(u16 i)  { CTRL32 = 0xC0000000UL | ((u32)(i * 2) << 16); }
 static void copy(const u16 *src, int words) { while (words--) DATA = *src++; }
 
+/* load_track_colours: loads the sky palette of the current track */
 static void load_track_colours(void)
 {
     cram_at(16); copy(SKY_PAL + track * 16, 16);
 }
 
+/* animate_road: cycles road colours to give the feeling of speed */
 static void animate_road(void)
 {
     const u16 *c = ROAD_COL + track * 7;
@@ -75,6 +80,7 @@ static void animate_road(void)
     DATA = c[6];
 }
 
+/* video_init: configures the video chip and uploads tiles, maps and palettes */
 static void video_init(void)
 {
     static const u8 regs[19] = { 0x04, 0x34, PLANE_A >> 10, 0xB000 >> 10, PLANE_B >> 13, SPRITES >> 9, 0, 0,
@@ -96,6 +102,7 @@ static void video_init(void)
     cram_at(32); copy(CAR_PAL, 32);
 }
 
+/* sprite: adds a sprite to this frame's list */
 static void sprite(int x, int y, int size, u16 attr)
 {
     u16 *s;
@@ -109,23 +116,27 @@ static void sprite(int x, int y, int size, u16 attr)
 }
 
 /* text on the sky (plane A) */
+/* print: writes text into the text buffer */
 static void print(int col, int row, const char *s, int yellow)
 {
     for (; *s && col < 40; s++, col++)
         text[row][col] = 0x8000 | 0x2000 | ((yellow ? FONT_Y : FONT_W) + *s - 32);
 }
+/* center: writes horizontally centred text */
 static void center(int row, const char *s, int yellow)
 {
     int n = 0; while (s[n]) n++;
     print((40 - n) / 2, row, s, yellow);
 }
 /* text over the road (sprites) */
+/* sprint: draws text using sprites */
 static void sprint(int x, int y, const char *s, int yellow)
 {
     for (; *s; s++, x += 7)
         if (*s != ' ') sprite(x, y, 1, 0x2000 | ((yellow ? FONT_Y : FONT_W) + *s - 32));
 }
 
+/* put_num: appends a zero-padded number */
 static char *put_num(char *d, int v, int digits)
 {
     char t[6]; int n = 0;
@@ -134,7 +145,9 @@ static char *put_num(char *d, int v, int digits)
     while (n) *d++ = t[--n];
     *d = 0; return d;
 }
+/* put_str: appends a string */
 static char *put_str(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; return d; }
+/* put_time: formats frames as M:SS.cc */
 static void put_time(char *d, int f)         /* f = frames at 60 Hz */
 {
     int s = divu(f, 60), cs = divu(mul(modu(f, 60), 5), 3);
@@ -144,6 +157,7 @@ static void put_time(char *d, int f)         /* f = frames at 60 Hz */
 }
 
 /* ------------------------------------------------------------------ input and sound */
+/* read_pad: reads the controller */
 static int read_pad(void)
 {
     int hi, lo, b;
@@ -157,6 +171,7 @@ static int read_pad(void)
     return b;
 }
 
+/* psg_tone: sets the pitch and volume of a sound channel */
 static void psg_tone(int ch, int period, int vol)    /* vol 0 (off) .. 15 (loud) */
 {
     if (!period) vol = 0;
@@ -166,8 +181,10 @@ static void psg_tone(int ch, int period, int vol)    /* vol 0 (off) .. 15 (loud)
     PSG = 0x90 | (ch << 5) | (15 - vol);
 }
 
+/* beep: starts a short beep */
 static void beep(int high) { psg_tone(0, high ? 127 : 320, 13); beep_left = high ? 14 : 8; }
 
+/* sound: updates music, beep and engine noise each frame */
 static void sound(void)
 {
     if (state == ST_PAUSE) { psg_tone(0, 0, 0); psg_tone(1, 0, 0); psg_tone(2, 0, 0); PSG = 0xFF; return; }
@@ -185,8 +202,10 @@ static void sound(void)
 }
 
 /* ------------------------------------------------------------------ game */
+/* title_init: returns to the title screen */
 static void title_init(void) { state = ST_TITLE; speed = px = curve = boosting = 0; load_track_colours(); }
 
+/* start_race: resets the race and starts the countdown */
 static void start_race(void)
 {
     int i;
@@ -197,6 +216,7 @@ static void start_race(void)
     timer = 180; state = ST_COUNT; beep(0);
 }
 
+/* advance: moves forward, counts laps and updates the road curve */
 static void advance(void)
 {
     int s, target;
@@ -221,12 +241,14 @@ static void advance(void)
     if (speed && !(frame & 1)) sky_x -= curve / 8;
 }
 
+/* move_rivals: moves each rival at its own speed */
 static void move_rivals(void)
 {
     int i;
     for (i = 0; i < RIVALS; i++) rpos[i] += RIVAL_TOP[i] + track * 3;
 }
 
+/* drive: player steering, throttle, boost, bumps and position */
 static void drive(void)
 {
     int limit, i, drift;
@@ -263,6 +285,7 @@ static void drive(void)
     }
 }
 
+/* update: advances the game according to its state */
 static void update(void)
 {
     switch (state) {
@@ -298,9 +321,11 @@ static void update(void)
 }
 
 /* ------------------------------------------------------------------ frame */
+/* shift_at / lateral_at: horizontal offset of a road line from the curve and the player position */
 static int shift_at(int n) { return -(mul(BEND[n], curve) >> 5); }
 static int lateral_at(int n) { return -(mul(px >> 4, n) >> 6); }
 
+/* draw_car: draws a car sprite sized by its distance */
 static void draw_car(int x, int bottom, int n, int pal, int set)
 {
     static const u8 SIZE[4] = { 4, 3, 2, 1 };
@@ -309,6 +334,7 @@ static void draw_car(int x, int bottom, int n, int pal, int set)
     sprite(x - w / 2, bottom - w, SIZE[k], (pal << 13) | CAR_TILES[set][k]);
 }
 
+/* build: prepares the text, road scroll and sprites for the next frame */
 static void build(void)
 {
     char buf[32], *d;
@@ -370,6 +396,7 @@ static void build(void)
     }
 }
 
+/* present: copies the prepared frame to video memory during vblank */
 static void present(void)
 {
     int i, y;
@@ -389,6 +416,7 @@ static void present(void)
     vdp_reg(15, 2);
 }
 
+/* main: initialises hardware and runs one loop per frame */
 int main(void)
 {
     int prev = 0, i;

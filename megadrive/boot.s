@@ -25,6 +25,7 @@
   .ascii "JUE             "
   .text
   .globl _start
+| _start: unlocks video, clears RAM, copies initialised data and calls main
 _start:
   move.w #0x2700, %sr
   move.b 0xA10001, %d0
@@ -47,10 +48,13 @@ _start:
 4:
   lea 0x00FFFE00, %sp
   jsr main
+| _fault: halts on a CPU error
 _fault:
   bra.s _fault
+| _ignore: unused interrupts
 _ignore:
   rte
+| _vblank: counts frames
 _vblank:
   addq.w #1, vblanks
   rte

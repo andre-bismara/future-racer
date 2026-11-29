@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generates src/tables.h (fixed-point sine table, 1024 steps per turn, scale 4096)."""
 import math, pathlib
+# Build the sine table and write it as a C header
 v = [round(math.sin(i * 2 * math.pi / 1024) * 4096) for i in range(1024)]
 rows = ["    " + ", ".join(str(x) for x in v[i:i+12]) for i in range(0, 1024, 12)]
 out = pathlib.Path(__file__).resolve().parent.parent / "src" / "tables.h"

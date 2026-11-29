@@ -2,6 +2,7 @@
 """Draws the original Future Racer pixel icon and writes assets/icon.ico and icon.icns."""
 import pathlib
 from PIL import Image, ImageDraw
+# Draw the icon at 32x32, then scale and save it
 im = Image.new("RGBA", (32, 32), (14, 8, 40, 255))
 d = ImageDraw.Draw(im)
 for y in range(0, 14, 2):

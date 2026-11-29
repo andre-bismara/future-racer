@@ -5,10 +5,12 @@ from PIL import Image, ImageDraw
 here = pathlib.Path(__file__).resolve().parent
 game = (here.parent / "src" / "game.c").read_text()
 out = []
+# data: writes a labelled block of bytes or words
 def data(label, vals, word=False):
     out.append(f"{label}:")
     for i in range(0, len(vals), 16):
         out.append(("  .word " if word else "  .byte ") + ",".join(str(v & (0xFFFF if word else 0xFF)) for v in vals[i:i+16]))
+# rgb: converts RGB to a SNES colour
 def rgb(r, g, b): return (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10)
 
 # ---- sprite sheet: 128 tiles, 16 per row, 4bpp
@@ -22,6 +24,7 @@ for ch, g in zip(chars, glyphs):
         for y, bits in enumerate(g):
             for x in range(5):
                 if bits & (16 >> x): px[ox + x + dx, oy + y + dy] = col
+# car: draws the rear view of a car at a given size
 def car(size):
     im = Image.new("L", (32, 32), 0); d = ImageDraw.Draw(im)
     d.ellipse([1, 24, 30, 31], fill=1)
@@ -43,6 +46,7 @@ for t in range(128):
                 tiles.append(sum(((px[ox + x, oy + y] >> p) & 1) << (7 - x) for x in range(8)))
 data("obj_tiles", tiles)
 objpal = []
+# pal: appends one sprite palette
 def pal(body, text):
     c = [(0,0,0), (6,4,12), body, tuple(v // 2 for v in body), (30,110,170), (170,250,255), text]
     objpal.extend(rgb(*v) for v in c + [(0,0,0)] * 9)
