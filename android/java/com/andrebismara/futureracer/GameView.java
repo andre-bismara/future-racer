@@ -37,6 +37,7 @@ final class GameView extends SurfaceView {
         setFocusable(true);
     }
 
+    // keyBit: maps a key or gamepad code to a game button
     static int keyBit(int code) {
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_A: return LEFT;
@@ -54,10 +55,12 @@ final class GameView extends SurfaceView {
         }
     }
 
+    // key: records a key press or release
     synchronized void key(int bit, boolean down) {
         if (down) { keys |= bit; tapped |= bit; } else keys &= ~bit;
     }
 
+    // layout: positions the touch buttons for the screen size
     private void layout(int w, int h) {
         float u = h / 10f;
         buttons[0].set(0.3f * u, h - 2.8f * u, 2.5f * u, h - 0.4f * u);
@@ -69,6 +72,7 @@ final class GameView extends SurfaceView {
         buttons[6].set(0.3f * u, 1.5f * u, 2.5f * u, 2.9f * u);
     }
 
+    // onTouchEvent: converts touches into pressed buttons
     @Override public boolean onTouchEvent(MotionEvent e) {
         int mask = 0, action = e.getActionMasked();
         if (action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL) {
@@ -82,6 +86,7 @@ final class GameView extends SurfaceView {
         return true;
     }
 
+    // start: starts the video and sound threads
     void start() {
         running = true;
         touch = keys = tapped = 0;
@@ -91,11 +96,13 @@ final class GameView extends SurfaceView {
         sound.start();
     }
 
+    // stop: stops both threads and waits for them
     void stop() {
         running = false;
         try { video.join(); sound.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
+    // videoLoop: updates and draws the game 30 times per second
     private void videoLoop() {
         final long step = 1000000000L / 30;
         long next = System.nanoTime();
@@ -113,6 +120,7 @@ final class GameView extends SurfaceView {
         }
     }
 
+    // draw: shows the scaled frame and touch buttons
     private void draw() {
         SurfaceHolder holder = getHolder();
         if (!holder.getSurface().isValid()) return;
@@ -137,6 +145,7 @@ final class GameView extends SurfaceView {
     }
 
     @SuppressWarnings("deprecation")
+    // soundLoop: streams generated audio to the device
     private void soundLoop() {
         int min = AudioTrack.getMinBufferSize(44100, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, 44100, AudioFormat.CHANNEL_OUT_MONO,

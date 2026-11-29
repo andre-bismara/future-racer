@@ -16,6 +16,7 @@ static void put(int x, int y, int r, int g, int b)
     fb[y * SCREEN_W + x] = 0xFF000000u | (r << 16) | (g << 8) | b;
 }
 
+/* gfx_rect: fills a rectangle, clipped to the screen */
 void gfx_rect(int x, int y, int w, int h, int r, int g, int b)
 {
     int i, j;
@@ -23,6 +24,7 @@ void gfx_rect(int x, int y, int w, int h, int r, int g, int b)
         for (i = x < 0 ? 0 : x; i < x + w && i < SCREEN_W; i++) put(i, j, r, g, b);
 }
 
+/* gfx_poly: fills a convex polygon line by line */
 void gfx_poly(const Point *p, int n, int r, int g, int b)
 {
     int y, i, top = SCREEN_H, bot = 0;
@@ -48,6 +50,7 @@ void gfx_poly(const Point *p, int n, int r, int g, int b)
 /* ------------------------------------------------------------------ audio */
 static volatile int engFreq, engVol, beepFreq, beepLeft, bassHz, leadHz;
 
+/* audio_render: synthesises engine, beep, bass and lead into a sample buffer */
 void audio_render(int16_t *out, int n)
 {
     static uint32_t ph, ph2, bph, mph, lph; static int cur;
@@ -65,12 +68,15 @@ void audio_render(int16_t *out, int n)
     }
 }
 
+/* snd_engine: sets engine pitch and volume from the speed */
 void snd_engine(int speed, int boosting, int on)
 {
     engFreq = 45 + speed / 2 + (boosting ? 60 : 0);
     engVol = on ? 90 : 0;
 }
 
+/* snd_beep: starts a short high or low beep */
 void snd_beep(int high) { beepFreq = high ? 880 : 330; beepLeft = high ? 5000 : 2600; }
 
+/* snd_music: sets the current music notes */
 void snd_music(int bass, int lead) { bassHz = bass; leadHz = lead; }

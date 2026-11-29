@@ -23,6 +23,7 @@ static uint8_t *next;
 static void    *tail;      /* primitives are chained in submission order */
 static uint8_t padbuf[2][34];
 
+/* alloc_prim: reserves space for a drawing primitive in this frame */
 static void *alloc_prim(int size)
 {
     uint8_t *p = next;
@@ -31,8 +32,10 @@ static void *alloc_prim(int size)
     return p;
 }
 
+/* link_prim: appends a primitive to the draw list */
 static void link_prim(void *p) { addPrim(tail, p); tail = p; }
 
+/* gfx_rect: queues a rectangle */
 void gfx_rect(int x, int y, int w, int h, int r, int g, int b)
 {
     TILE *t = (TILE *)alloc_prim(sizeof(TILE));
@@ -75,6 +78,7 @@ static const uint32_t WAVES[16] = {
     0x77770702, 0x77777777, 0x99999977, 0x99999999,
 };
 
+/* voice_start: starts a looping sound on a hardware voice */
 static void voice_start(int ch, int addr, int pitch, int vol)
 {
     SPU_CH_VOL_L(ch) = vol; SPU_CH_VOL_R(ch) = vol;
@@ -86,6 +90,7 @@ static void voice_start(int ch, int addr, int pitch, int vol)
     SpuSetKey(1, 1 << ch);
 }
 
+/* audio_init: uploads the waveforms and starts the engine sound */
 static void audio_init(void)
 {
     SpuInit();
@@ -96,6 +101,7 @@ static void audio_init(void)
     voice_start(0, ENGINE_ADDR, 0x80, 0);
 }
 
+/* snd_engine: updates engine pitch and volume */
 void snd_engine(int speed, int boosting, int on)
 {
     int freq = 45 + speed / 2 + (boosting ? 60 : 0);
@@ -104,6 +110,7 @@ void snd_engine(int speed, int boosting, int on)
     SPU_CH_VOL_R(0) = on ? 0x1400 : 0;
 }
 
+/* snd_beep: plays a short beep */
 void snd_beep(int high)
 {
     voice_start(1, BEEP_ADDR, high ? 2290 : 860, 0x1000);
@@ -111,6 +118,7 @@ void snd_beep(int high)
 }
 
 /* voices 2 (bass) and 3 (lead) reuse the one-block waves; pitch = Hz * 28 * 4096 / 44100 */
+/* snd_music: updates bass and lead voices when notes change */
 void snd_music(int bass, int lead)
 {
     static int last[2];
@@ -124,6 +132,7 @@ void snd_music(int bass, int lead)
     }
 }
 
+/* read_buttons: converts the controller state, including the analog stick */
 static int read_buttons(void)
 {
     const PADTYPE *pad = (const PADTYPE *)padbuf[0];
@@ -147,6 +156,7 @@ static int read_buttons(void)
     return b;
 }
 
+/* main: sets up the PlayStation and runs the frame loop */
 int main(void)
 {
     int i, last;

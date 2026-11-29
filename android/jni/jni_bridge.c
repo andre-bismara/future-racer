@@ -4,6 +4,7 @@
 #include "platform.h"
 #include "soft.h"
 
+/* Minimal memory functions, since no C library is linked */
 void *memcpy(void *d, const void *s, size_t n) { char *a = d; const char *b = s; while (n--) *a++ = *b++; return d; }
 void *memmove(void *d, const void *s, size_t n)
 {
@@ -16,10 +17,13 @@ void *memset(void *d, int c, size_t n) { char *a = d; while (n--) *a++ = (char)c
 
 #define FN(ret, name) JNIEXPORT ret JNICALL Java_com_andrebismara_futureracer_Native_##name
 
+/* init: starts the game */
 FN(void, init)(JNIEnv *env, jclass cls) { (void)env; (void)cls; game_init(); }
 
+/* update: advances one frame */
 FN(void, update)(JNIEnv *env, jclass cls, jint buttons) { (void)env; (void)cls; game_update(buttons); }
 
+/* render: draws a frame and copies the pixels to Java */
 FN(void, render)(JNIEnv *env, jclass cls, jintArray pixels)
 {
     (void)cls;
@@ -27,6 +31,7 @@ FN(void, render)(JNIEnv *env, jclass cls, jintArray pixels)
     (*env)->SetIntArrayRegion(env, pixels, 0, SCREEN_W * SCREEN_H, (const jint *)fb);
 }
 
+/* audio: fills a Java buffer with sound */
 FN(void, audio)(JNIEnv *env, jclass cls, jshortArray out)
 {
     static int16_t tmp[4096];

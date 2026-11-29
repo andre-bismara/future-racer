@@ -25,6 +25,7 @@ typedef struct {
     Color sky1, sky2, sun, ground1, ground2, road1, road2, edge1, edge2, prop, glow;
 } Track;
 
+/* The three tracks: name, shape parameters and colours */
 static const Track TRACKS[3] = {
     { "NEON CITY", 15000, 2600, 3, 900, 5, 500, 2,
       {8,4,28}, {70,16,96}, {255,60,160}, {14,10,36}, {20,14,48}, {44,44,66}, {52,52,76},
@@ -46,6 +47,7 @@ typedef struct {
     Color col;
 } Car;
 
+/* Race states */
 enum { ST_TITLE, ST_COUNT, ST_RACE, ST_PAUSE, ST_FINISH };
 
 static Vec  path[SEGS];
@@ -55,11 +57,16 @@ static int  boost, boosting, prevButtons, frameCount, place, steerAnim;
 static Vec  cam;
 static int  camSin, camCos;
 
+/* isin: sine from a lookup table (angle 0..1023, result scaled by 4096) */
 static int isin(int a) { return SIN_TAB[a & 1023]; }
+/* icos: cosine from the same table */
 static int icos(int a) { return SIN_TAB[(a + 256) & 1023]; }
+/* iabs: absolute value */
 static int iabs(int a) { return a < 0 ? -a : a; }
+/* clampi: limits a value to the range lo..hi */
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+/* build_track: generates the centre-line points of the selected track */
 static void build_track(void)
 {
     const Track *t = &TRACKS[trackNo];
@@ -105,6 +112,7 @@ static int curve_at(int s)
 
 /* ------------------------------------------------------------------ projection */
 
+/* to_view: converts a world point into camera space */
 static Vec to_view(int x, int y, int z)
 {
     Vec v; int dx = x - cam.x, dz = z - cam.z;
@@ -114,6 +122,7 @@ static Vec to_view(int x, int y, int z)
     return v;
 }
 
+/* clip_edge: clips a 2D polygon against one screen edge */
 static int clip_edge(const Point *in, int n, Point *out, int axis, int limit, int keepLess)
 {
     int i, m = 0;
@@ -134,6 +143,7 @@ static int clip_edge(const Point *in, int n, Point *out, int axis, int limit, in
     return m;
 }
 
+/* poly2d: clips a polygon to the screen and draws it */
 static void poly2d(const Point *p, int n, Color c)
 {
     Point a[16], b[16];
@@ -170,12 +180,14 @@ static void poly3d(const Vec *v, int n, Color c)
     poly2d(p, m, c);
 }
 
+/* quad3d: draws a four-cornered 3D face */
 static void quad3d(Vec a, Vec b, Vec c, Vec d, Color col)
 {
     Vec v[4]; v[0] = a; v[1] = b; v[2] = c; v[3] = d;
     poly3d(v, 4, col);
 }
 
+/* fade: blends two colours (used for fog) */
 static Color fade(Color c, Color to, int k) /* k: 0 = c, 256 = to */
 {
     Color r;
@@ -203,8 +215,10 @@ static const unsigned char FONT[][7] = {
  {2,4,8,16,8,4,2},{8,4,2,1,2,4,8},{4,4,4,4,4,0,4},{0,4,4,31,4,4,0},{4,4,0,0,0,0,0}
 };
 
+/* str_len: length of a string */
 static int str_len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 
+/* text: draws a string with the built-in 5x7 font */
 static void text(int x, int y, const char *s, int scale, int r, int g, int b)
 {
     for (; *s; s++, x += 6 * scale) {
@@ -226,18 +240,22 @@ static void text(int x, int y, const char *s, int scale, int r, int g, int b)
     }
 }
 
+/* text_shadow: text with a black drop shadow */
 static void text_shadow(int x, int y, const char *s, int scale, int r, int g, int b)
 {
     text(x + 1, y + 1, s, scale, 0, 0, 0);
     text(x, y, s, scale, r, g, b);
 }
 
+/* text_center: horizontally centred text */
 static void text_center(int y, const char *s, int scale, int r, int g, int b)
 {
     text_shadow((SCREEN_W - (str_len(s) * 6 - 1) * scale) / 2, y, s, scale, r, g, b);
 }
 
+/* put_str: appends a string to a buffer */
 static char *put_str(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; return d; }
+/* put_num: appends a number, zero-padded to 'digits' */
 static char *put_num(char *d, int v, int digits)
 {
     char t[12]; int n = 0;
@@ -246,6 +264,7 @@ static char *put_num(char *d, int v, int digits)
     while (n) *d++ = t[--n];
     *d = 0; return d;
 }
+/* put_time: formats a frame count as M:SS.cc */
 static void put_time(char *d, int frames)
 {
     int cs = frames * 100 / FPS;
@@ -256,6 +275,7 @@ static void put_time(char *d, int frames)
 
 /* ------------------------------------------------------------------ race logic */
 
+/* start_race: resets the player, rivals and counters and starts the countdown */
 static void start_race(void)
 {
     static const Color cols[RIVALS] = {{255,200,0},{60,255,90},{190,80,255},{255,110,20},{230,230,240}};
@@ -275,6 +295,7 @@ static void start_race(void)
     curLap = 1; boost = 100; boosting = 0; place = RIVALS + 1;
 }
 
+/* update_rivals: moves the computer cars, with rubber banding, lane weaving and collisions */
 static void update_rivals(void)
 {
     int i;
@@ -303,6 +324,7 @@ static void update_rivals(void)
     }
 }
 
+/* drive_player: applies steering, throttle, brake, boost, curve drift and walls */
 static void drive_player(int btn)
 {
     int steer = 0, limit, curve;
@@ -333,6 +355,7 @@ static void drive_player(int btn)
     player.s += player.speed;
 }
 
+/* update_place: computes the player's race position */
 static void update_place(void)
 {
     int i, p = 1;
@@ -354,6 +377,7 @@ static const short LEAD[64] = {
     523,0,659,0,784,0,659,523,0,523,659,698,784,0,880,0,
     392,0,494,0,587,0,494,392,0,587,659,587,494,0,392,0 };
 
+/* update_music: plays the next step of the music */
 static void update_music(void)
 {
     static int tick;
@@ -364,8 +388,10 @@ static void update_music(void)
     snd_music(BASS[i], (state == ST_TITLE && (i & 1)) ? 0 : LEAD[i]);
 }
 
+/* game_init: starts at the title screen */
 void game_init(void) { state = ST_TITLE; trackNo = 0; build_track(); }
 
+/* game_update: advances the game by one frame according to its state */
 void game_update(int btn)
 {
     int hit = btn & ~prevButtons;
@@ -416,6 +442,7 @@ void game_update(int btn)
 
 /* ------------------------------------------------------------------ rendering */
 
+/* draw_backdrop: draws sky, stars, sun, skyline and ground */
 static void draw_backdrop(int heading)
 {
     const Track *t = &TRACKS[trackNo];
@@ -518,6 +545,7 @@ static void draw_car(int s, int x, Color col, int roll, int flame)
     }
 }
 
+/* draw_world: draws road, scenery and rival cars from far to near */
 static void draw_world(int camS)
 {
     const Track *t = &TRACKS[trackNo];
@@ -607,6 +635,7 @@ static void draw_world(int camS)
     }
 }
 
+/* draw_hud: draws lap, position, times, speed and boost bar */
 static void draw_hud(void)
 {
     char buf[32], *d;
@@ -624,6 +653,7 @@ static void draw_hud(void)
     for (i = 0; i < boost / 5; i++) gfx_rect(9 + i * 4, 223, 3, 6, i < 5 ? 255 : 0, i < 5 ? 80 : 240, 255);
 }
 
+/* game_render: places the camera and draws the whole frame */
 void game_render(void)
 {
     const Track *t = &TRACKS[trackNo];

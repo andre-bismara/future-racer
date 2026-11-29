@@ -6,6 +6,7 @@
 #include "platform.h"
 #include "soft.h"
 
+/* audio_cb: SDL callback that fills the audio buffer */
 static void audio_cb(void *u, Uint8 *stream, int len)
 {
     (void)u;
@@ -13,6 +14,7 @@ static void audio_cb(void *u, Uint8 *stream, int len)
 }
 
 /* ------------------------------------------------------------------ input */
+/* read_buttons: combines keyboard and gamepad input */
 static int read_buttons(SDL_GameController *pad)
 {
     const Uint8 *k = SDL_GetKeyboardState(NULL);
@@ -40,6 +42,7 @@ static int read_buttons(SDL_GameController *pad)
 }
 
 /* Developer test: future-racer --screenshot out_prefix  (runs headless with scripted input). */
+/* screenshots: runs a scripted race and saves frames */
 static int screenshots(const char *prefix)
 {
     static const int shots[] = {5, 150, 400, 900, 0};
@@ -61,6 +64,7 @@ static int screenshots(const char *prefix)
     return 0;
 }
 
+/* main: opens window and audio, then runs the game at a fixed 30 Hz */
 int main(int argc, char **argv)
 {
     SDL_Window *win; SDL_Renderer *ren; SDL_Texture *tex; SDL_GameController *pad = NULL;
